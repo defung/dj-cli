@@ -4,6 +4,8 @@ services:
     build:
       context: .
       network: host
+      entitlements:
+        - network.host
     image: registry.dj-home.org/dj-cli:latest
     container_name: dj-cli
     # Default shows help - override with docker compose run

@@ -1,18 +1,31 @@
+ARG ACTUAL_CLI_VERSION
+
 # AS builder
+FROM node:24-slim AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+# Main
 FROM node:24-slim
 
-ENV NODE_PATH /usr/local/lib/node_modules
+ENV NODE_PATH=/usr/local/lib/node_modules
 
 RUN apt update && apt install -y mkvtoolnix vim bash
 
 WORKDIR /app
 
+# Copy node_modules from builder
+COPY --from=builder /app/node_modules ./node_modules
+
 # Copy package files first for better layer caching
 COPY package*.json ./
 
 # Install dependencies
-RUN npm ci && npm cache clean --force
-RUN npm install -g @actual-app/api
+RUN npm install -g @actual-app/cli@${ACTUAL_CLI_VERSION}
 
 # Copy compile/build configs
 COPY build*.js *config.json ./
