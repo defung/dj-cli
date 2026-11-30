@@ -1,7 +1,6 @@
 import {Command, OptionValues} from '@commander-js/extra-typings';
 import {CommandHandler, CommandOption} from '../../types/command';
 import {BanksyncCommand} from "./subcommands/banksync";
-import os from 'os';
 import {CommandRegistry} from "../../registry/commandRegistry";
 import {StatementsyncCommand} from "./subcommands/statementsync";
 import {getInfisicalSecrets} from "../../actions/infisical";
@@ -14,7 +13,7 @@ export interface ActualConfig {
     serverURL: string;
     syncID: string;
     password: string;
-    dataDir: string;
+    dataDir?: string;
 }
 
 export interface ActualCmdOptions extends ActualConfig{
@@ -39,9 +38,8 @@ const actualCmdOptions: Record<keyof ActualCmdOptions, CommandOption> = {
     },
     dataDir: {
         flags: '-d, --dataDir <dataDir>',
-        description: 'directory to store data',
+        description: 'directory to store data (optional; defaults to CLI default)',
         required: false,
-        default: `${os.homedir()}/actual-${new Date().getTime()}`,
     },
     infisicalSecretsFile: {
         flags: '-f, --infisical-secrets-file <infisicalSecretsFile>',
@@ -51,20 +49,25 @@ const actualCmdOptions: Record<keyof ActualCmdOptions, CommandOption> = {
 } as const;
 
 const isValidActualConfig = (obj: Record<string, any>): obj is ActualConfig => {
-    return !!obj.serverURL && !!obj.syncID && !!obj.password && !!obj.dataDir;
+    return !!obj.serverURL && !!obj.syncID && !!obj.password;
 }
 
 // get config from either options or infisical
 export const getActualConfig = async (cmdOptionValues?: OptionValues): Promise<ActualConfig> => {
-    if (cmdOptionValues?.infisicalSecretsFile && typeof cmdOptionValues.infisicalSecretsFile === 'string' && typeof cmdOptionValues.dataDir === 'string') {
+    if (cmdOptionValues?.infisicalSecretsFile && typeof cmdOptionValues.infisicalSecretsFile === 'string') {
         const obj = await getInfisicalSecrets(cmdOptionValues.infisicalSecretsFile, INFISICAL_INFO.projectId);
 
-        return {
+        const config: ActualConfig = {
             serverURL: obj['ACTUAL_SERVER_URL'],
             syncID: obj['ACTUAL_SYNC_ID'],
             password: obj['ACTUAL_PASSWORD'],
-            dataDir: cmdOptionValues.dataDir,
+        };
+
+        if (typeof cmdOptionValues.dataDir === 'string') {
+            config.dataDir = cmdOptionValues.dataDir;
         }
+
+        return config;
     } else if (cmdOptionValues && isValidActualConfig(cmdOptionValues)) {
         return {
             serverURL: cmdOptionValues.serverURL,

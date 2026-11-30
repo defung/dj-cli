@@ -12,7 +12,7 @@ const runBundle = async () => {
     minify: false,
     inject: [ './package.json'],
     banner: { js: "#!/usr/bin/env node" },
-    external: ['better-sqlite3', '@actual-app/api'],
+    external: [],
   });
 };
 
