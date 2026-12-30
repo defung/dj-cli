@@ -235,7 +235,9 @@ export const banksync = async (config: ActualConfig): Promise<void> => {
   const client = new CliActualClient(config);
 
   const accounts: Account[] = await client.listAccounts();
-  await Promise.all(accounts.map((a) => client.bankSync(a.id)));
+  for (const account of accounts) {
+    await client.bankSync(account.id);
+  }
 };
 
 export const updateCreditCardSchedules = async (
