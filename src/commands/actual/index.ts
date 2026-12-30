@@ -14,9 +14,10 @@ export interface ActualConfig {
     syncID: string;
     password: string;
     dataDir?: string;
+    encryptionPassword?: string;
 }
 
-export interface ActualCmdOptions extends ActualConfig{
+export interface ActualCmdOptions extends ActualConfig {
     infisicalSecretsFile?: string;
 }
 
@@ -39,6 +40,11 @@ const actualCmdOptions: Record<keyof ActualCmdOptions, CommandOption> = {
     dataDir: {
         flags: '-d, --dataDir <dataDir>',
         description: 'directory to store data (optional; defaults to CLI default)',
+        required: false,
+    },
+    encryptionPassword: {
+        flags: '-e, --encryption-password <encryptionPassword>',
+        description: 'end-to-end encryption password for the budget file (optional)',
         required: false,
     },
     infisicalSecretsFile: {
@@ -67,6 +73,10 @@ export const getActualConfig = async (cmdOptionValues?: OptionValues): Promise<A
             config.dataDir = cmdOptionValues.dataDir;
         }
 
+        if (obj['ACTUAL_ENCRYPTION_PASSWORD']) {
+            config.encryptionPassword = obj['ACTUAL_ENCRYPTION_PASSWORD'];
+        }
+
         return config;
     } else if (cmdOptionValues && isValidActualConfig(cmdOptionValues)) {
         return {
@@ -74,6 +84,7 @@ export const getActualConfig = async (cmdOptionValues?: OptionValues): Promise<A
             syncID: cmdOptionValues.syncID,
             password: cmdOptionValues.password,
             dataDir: cmdOptionValues.dataDir,
+            encryptionPassword: cmdOptionValues.encryptionPassword,
         };
     }
 

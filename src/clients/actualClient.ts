@@ -35,6 +35,7 @@ export interface ActualClientConfig {
   syncID: string;
   password: string;
   dataDir?: string;
+  encryptionPassword?: string;
 }
 
 const ACTUAL_BINARY = "actual";
@@ -56,6 +57,10 @@ export class CliActualClient implements ActualClient {
 
     if (this.config.dataDir) {
       env.ACTUAL_DATA_DIR = this.config.dataDir;
+    }
+
+    if (this.config.encryptionPassword) {
+      env.ACTUAL_ENCRYPTION_PASSWORD = this.config.encryptionPassword;
     }
 
     return env;
