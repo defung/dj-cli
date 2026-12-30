@@ -12,7 +12,7 @@ export class BanksyncCommand implements CommandHandler {
             .command(this.name)
             .description(this.description)
             .action(async (_, cmd) => {
-                const actualConfig = await getActualConfig(cmd.parent?.opts());
+                const actualConfig = getActualConfig(cmd.parent?.opts());
 
                 await banksync(actualConfig);
             });
